@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // --- Validation Helpers ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+             data.totalDeaths is int && data.totalDeaths >= 0 && data.totalDeaths <= 1000000 &&
+             data.levelsCompleted is int && data.levelsCompleted >= 0 && data.levelsCompleted <= 200 &&
+             data.soundEnabled is bool &&
+             data.hapticsEnabled is bool;
+    }
+
+    function isValidLevelProgress(data) {
+      return data.levelId is string && data.levelId.size() >= 1 && data.levelId.size() <= 64 && data.levelId.matches('^[a-zA-Z0-9_\\-]+$') &&
+             data.worldId is string && data.worldId.size() >= 1 && data.worldId.size() <= 32 &&
+             data.levelNumber is int && data.levelNumber >= 1 && data.levelNumber <= 200 &&
+             data.completed is bool &&
+             data.deaths is int && data.deaths >= 0 && data.deaths <= 1000000 &&
+             data.bestDeaths is int && data.bestDeaths >= 0 && data.bestDeaths <= 1000000 &&
+             data.bestTimeMs is int && data.bestTimeMs >= 0 && data.bestTimeMs <= 36000000 &&
+             data.attempts is int && data.attempts >= 0 && data.attempts <= 1000000;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'totalDeaths', 'levelsCompleted', 'soundEnabled', 'hapticsEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'totalDeaths', 'levelsCompleted', 'soundEnabled', 'hapticsEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'totalDeaths', 'levelsCompleted', 'soundEnabled', 'hapticsEnabled', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['totalDeaths', 'levelsCompleted', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['soundEnabled', 'hapticsEnabled', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /level_progress/{levelId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(levelId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(levelId) &&
+                         incoming().levelId == levelId &&
+                         incoming().keys().hasAll(['levelId', 'worldId', 'levelNumber', 'completed', 'deaths', 'bestDeaths', 'bestTimeMs', 'attempts', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['levelId', 'worldId', 'levelNumber', 'completed', 'deaths', 'bestDeaths', 'bestTimeMs', 'attempts', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidLevelProgress(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidLevelProgress(incoming()) &&
+                         incoming().levelId == existing().levelId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'deaths', 'bestDeaths', 'bestTimeMs', 'attempts', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['deaths', 'attempts', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(levelId);
+      }
+    }
+  }
+}

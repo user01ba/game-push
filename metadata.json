@@ -1,0 +1,6 @@
+{
+  "name": "Devil Trap",
+  "description": "Jeu de plateforme piège diabolique avec niveaux complexes, scies, gravité inversée, portails et portes farceuses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

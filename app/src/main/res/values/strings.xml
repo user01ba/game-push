@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Devil Trap</string>
+    <string name="auth_title">DEVIL TRAP</string>
+    <string name="auth_subtitle">Le jeu de plateforme qui vous trahit à chaque pas. Connectez-vous pour sauvegarder votre progression diabolique.</string>
+    <string name="auth_google_button">Se connecter avec Google</string>
+    <string name="auth_loading">Connexion infernale…</string>
+    <string name="hub_worlds_title">MONDES INFERNAUX</string>
+    <string name="hub_continue">CONTINUER</string>
+    <string name="hub_play">JOUER</string>
+    <string name="hub_deaths_label">MORTS</string>
+    <string name="hub_cleared_label">NIVEAUX</string>
+    <string name="hub_sign_out">Déconnexion</string>
+    <string name="hub_sound_on">Son activé</string>
+    <string name="hub_sound_off">Son coupé</string>
+    <string name="hub_haptics_on">Vibrations activées</string>
+    <string name="hub_haptics_off">Vibrations coupées</string>
+    <string name="game_back_desc">Retour à la sélection</string>
+    <string name="game_restart_desc">Recommencer le niveau</string>
+    <string name="game_left_desc">Aller à gauche</string>
+    <string name="game_right_desc">Aller à droite</string>
+    <string name="game_jump_desc">Sauter</string>
+    <string name="game_gravity_inverted">GRAVITÉ INVERSÉE</string>
+    <string name="game_controls_reversed">CONTRÔLES INVERSÉS</string>
+    <string name="game_giant_mode">GÉANT</string>
+    <string name="game_tiny_mode">MINI</string>
+    <string name="victory_title">ENFER SURMONTÉ !</string>
+    <string name="victory_subtitle">Vous avez survécu à tous les pièges, scies géantes, portails et portes farceuses.</string>
+    <string name="victory_back_hub">Retour aux Mondes</string>
+    <string name="level_clear_banner">NIVEAU RÉUSSI</string>
+</resources>

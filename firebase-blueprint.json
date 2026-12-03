@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player profile, campaign statistics, and audio/haptic preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the player."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name."
+        },
+        "totalDeaths": {
+          "type": "integer",
+          "description": "Total deaths accumulated across all levels."
+        },
+        "levelsCompleted": {
+          "type": "integer",
+          "description": "Number of unique campaign levels cleared."
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether retro synthesized sound effects are enabled."
+        },
+        "hapticsEnabled": {
+          "type": "boolean",
+          "description": "Whether haptic feedback on deaths and jumps is enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "totalDeaths",
+        "levelsCompleted",
+        "soundEnabled",
+        "hapticsEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LevelProgress": {
+      "title": "LevelProgress",
+      "description": "Per-level completion status, cumulative deaths, best clear death count, and fastest clear time.",
+      "type": "object",
+      "properties": {
+        "levelId": {
+          "type": "string",
+          "description": "Unique identifier of the level (matches document ID)."
+        },
+        "worldId": {
+          "type": "string",
+          "description": "Identifier of the world containing this level."
+        },
+        "levelNumber": {
+          "type": "integer",
+          "description": "1-based index of the level in the campaign."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the player has reached the exit door of this level."
+        },
+        "deaths": {
+          "type": "integer",
+          "description": "Cumulative deaths recorded on this level."
+        },
+        "bestDeaths": {
+          "type": "integer",
+          "description": "Minimum deaths in a completed run on this level."
+        },
+        "bestTimeMs": {
+          "type": "integer",
+          "description": "Fastest completion duration in milliseconds."
+        },
+        "attempts": {
+          "type": "integer",
+          "description": "Total runs/attempts started on this level."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "levelId",
+        "worldId",
+        "levelNumber",
+        "completed",
+        "deaths",
+        "bestDeaths",
+        "bestTimeMs",
+        "attempts",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Stores player profile, overall stats, and settings."
+    },
+    "/users/{userId}/level_progress/{levelId}": {
+      "schema": {
+        "$ref": "#/entities/LevelProgress"
+      },
+      "description": "Stores per-level completion and speedrun records scoped to each player."
+    }
+  }
+}
